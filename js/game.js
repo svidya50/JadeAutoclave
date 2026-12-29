@@ -34,9 +34,9 @@ export class Game {
     this.maxLevel = 3;
     this.unlockedLevel = Number(localStorage.getItem("jade_autoclave_unlocked_level") || 1);
     this.levelConfigs = {
-      1: { name: "Outer Terrace", platformSpeedMult: 1.0, cycleDuration: 3.0, pressureDrift: 5 },
-      2: { name: "Jade Sanctum", platformSpeedMult: 1.35, cycleDuration: 4.0, pressureDrift: 7 },
-      3: { name: "Imperial Core", platformSpeedMult: 1.7, cycleDuration: 5.0, pressureDrift: 9 },
+      1: { name: "Easy · Outer Terrace", platformSpeedMult: 1.0, cycleDuration: 3.0, pressureDrift: 5 },
+      2: { name: "Medium · Jade Sanctum", platformSpeedMult: 1.35, cycleDuration: 4.0, pressureDrift: 7 },
+      3: { name: "Hard · Imperial Core", platformSpeedMult: 1.7, cycleDuration: 5.0, pressureDrift: 9 },
     };
     this.levelProgress = 0; // 0 - 100%
     this.levelComplete = false;
@@ -115,6 +115,28 @@ export class Game {
     this.levelComplete = false;
     this.pressure = 35;
     const cfg = this.levelConfigs[this.level];
+
+    // Progressive obstacles per difficulty level
+    const baseStructures = [
+      { x: 160, y: 120, w: 48, h: 48, type: "monolith" },
+      { x: 752, y: 120, w: 48, h: 48, type: "monolith" },
+      { x: 160, y: 372, w: 48, h: 48, type: "monolith" },
+      { x: 752, y: 372, w: 48, h: 48, type: "monolith" },
+    ];
+    if (this.level >= 2) {
+      baseStructures.push(
+        { x: 350, y: 195, w: 40, h: 40, type: "monolith" },
+        { x: 570, y: 195, w: 40, h: 40, type: "monolith" }
+      );
+    }
+    if (this.level >= 3) {
+      baseStructures.push(
+        { x: 350, y: 315, w: 40, h: 40, type: "monolith" },
+        { x: 570, y: 315, w: 40, h: 40, type: "monolith" }
+      );
+    }
+    this.structures = baseStructures;
+
     for (const ac of this.autoclaves) {
       ac.trayState = "sealed";
       ac.cycleTimer = 0;

@@ -25,11 +25,11 @@ const levelProgressFill = document.getElementById("level-progress-fill");
 const levelButtons = document.querySelectorAll(".btn-level");
 
 function refreshLevelButtons() {
+  const labels = { 1: "Easy", 2: "Medium", 3: "Hard" };
   levelButtons.forEach((btn) => {
     const lvl = Number(btn.dataset.level);
-    const unlocked = lvl <= game.unlockedLevel;
-    btn.disabled = !unlocked;
-    btn.textContent = unlocked ? `Lvl ${lvl}` : `Lvl ${lvl} 🔒`;
+    btn.disabled = false;
+    btn.textContent = labels[lvl] || `Lvl ${lvl}`;
     btn.classList.toggle("active", lvl === game.level);
   });
 }
@@ -37,10 +37,8 @@ function refreshLevelButtons() {
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     const lvl = Number(btn.dataset.level);
-    if (lvl <= game.unlockedLevel) {
-      game.loadLevel(lvl);
-      refreshLevelButtons();
-    }
+    game.loadLevel(lvl);
+    refreshLevelButtons();
   });
 });
 
@@ -81,7 +79,7 @@ function showMainMenu() {
   refreshLevelButtons();
   mainMenu.classList.remove("hidden");
   settingsMenu.classList.add("hidden");
-  statusText.textContent = "Phase 15 — Main Menu";
+  statusText.textContent = "Phase 16 — Main Menu";
 }
 
 function startGame() {

@@ -502,7 +502,7 @@ export class Game {
     }
     for (let i = this.steamParticles.length - 1; i >= 0; i--) {
       const sp = this.steamParticles[i];
-      sp.x += sp.vx * dt;
+      sp.x += (sp.vx + Math.sin(this.time * 5 + sp.y * 0.05) * 14) * dt;
       sp.y += sp.vy * dt;
       sp.alpha -= 0.55 * dt;
       sp.size += 10 * dt;
@@ -793,8 +793,19 @@ export class Game {
       ctx.stroke();
     }
 
-    // Draw playable character (offset upward by jump height z)
-    const drawY = p.y - p.z;
+    // Draw playable character with walk bob & jump/land squash-stretch
+    const isMoving =
+      this.keys.has("w") ||
+      this.keys.has("s") ||
+      this.keys.has("a") ||
+      this.keys.has("d") ||
+      this.keys.has("arrowup") ||
+      this.keys.has("arrowdown") ||
+      this.keys.has("arrowleft") ||
+      this.keys.has("arrowright") ||
+      Boolean(p.pointerTarget);
+    const walkBob = p.isGrounded && isMoving ? Math.sin(this.time * 16) * 2.5 : 0;
+    const drawY = p.y - p.z + walkBob;
     ctx.fillStyle = p.hitTimer > 0 && Math.floor(p.hitTimer * 10) % 2 === 0 ? "#ef4444" : p.color;
     ctx.fillRect(p.x, drawY, p.size, p.size);
     ctx.strokeStyle = p.borderColor;

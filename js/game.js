@@ -11,7 +11,8 @@ export class Game {
       y: this.height / 2 - 16,
       size: 32,
       speed: 240,
-      color: "#3fb950",
+      color: "#10b981",
+      borderColor: "#6ee7b7",
     };
 
     this.gridSize = 48;
@@ -52,11 +53,11 @@ export class Game {
     const { ctx, width, height } = this;
 
     // Clear background
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = "#0c1713";
     ctx.fillRect(0, 0, width, height);
 
     // Draw 2D reference grid
-    ctx.strokeStyle = "#1f2937";
+    ctx.strokeStyle = "#162c24";
     ctx.lineWidth = 1;
     for (let x = 0; x <= width; x += this.gridSize) {
       ctx.beginPath();
@@ -74,5 +75,8 @@ export class Game {
     // Draw player
     ctx.fillStyle = this.player.color;
     ctx.fillRect(this.player.x, this.player.y, this.player.size, this.player.size);
+    ctx.strokeStyle = this.player.borderColor;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(this.player.x, this.player.y, this.player.size, this.player.size);
   }
 }

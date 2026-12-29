@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="jadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6ee7b7" />
+      <stop offset="50%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3e5ab" />
+      <stop offset="100%" stop-color="#d4af37" />
+    </linearGradient>
+  </defs>
+  <!-- Outer autoclave pressure ring -->
+  <circle cx="32" cy="32" r="28" stroke="url(#brassGrad)" stroke-width="2.5" stroke-dasharray="10 4" />
+  <circle cx="32" cy="32" r="23" stroke="#10b981" stroke-width="1.5" opacity="0.6" />
+  <!-- Faceted Jade Crystal Core -->
+  <polygon points="32,12 46,24 41,46 23,46 18,24" fill="url(#jadeGrad)" stroke="#a7f3d0" stroke-width="1.5" />
+  <!-- Inner facet lines -->
+  <polyline points="18,24 32,30 46,24" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7" />
+  <line x1="32" y1="12" x2="32" y2="30" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7" />
+  <line x1="32" y1="30" x2="23" y2="46" stroke="#064e3b" stroke-width="1.2" opacity="0.6" />
+  <line x1="32" y1="30" x2="41" y2="46" stroke="#064e3b" stroke-width="1.2" opacity="0.6" />
+</svg>

@@ -117,6 +117,9 @@ toggleGrid.addEventListener("change", (event) => {
 });
 
 window.addEventListener("keydown", (event) => {
+  if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+  }
   if (event.key === "Escape") {
     if (game.isPaused && !settingsMenu.classList.contains("hidden")) {
       showMainMenu();
@@ -131,6 +134,33 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener("keyup", (event) => {
   game.handleKeyUp(event.key);
 });
+
+function setPointerTarget(clientX, clientY) {
+  if (game.isPaused) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  game.player.pointerTarget = {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY,
+  };
+}
+
+let pointerDown = false;
+canvas.addEventListener("pointerdown", (event) => {
+  pointerDown = true;
+  setPointerTarget(event.clientX, event.clientY);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (pointerDown) setPointerTarget(event.clientX, event.clientY);
+});
+window.addEventListener("pointerup", () => {
+  pointerDown = false;
+});
+
+document.getElementById("btn-touch-jump").addEventListener("click", () => game.handleKeyDown(" "));
+document.getElementById("btn-touch-interact").addEventListener("click", () => game.handleKeyDown("e"));
+document.getElementById("btn-touch-vent").addEventListener("click", () => game.handleKeyDown("q"));
 
 let lastTime = performance.now();
 

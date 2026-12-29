@@ -20,7 +20,8 @@ export class Game {
       facingX: 0,
       facingY: 1,
       size: 32,
-      speed: 240,
+      speed: 260,
+      pointerTarget: null,
       color: "#10b981",
       borderColor: "#6ee7b7",
     };
@@ -271,6 +272,22 @@ export class Game {
     if (this.keys.has("s") || this.keys.has("arrowdown")) dy += 1;
     if (this.keys.has("a") || this.keys.has("arrowleft")) dx -= 1;
     if (this.keys.has("d") || this.keys.has("arrowright")) dx += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      this.player.pointerTarget = null;
+    } else if (this.player.pointerTarget) {
+      const px = this.player.x + this.player.size / 2;
+      const py = this.player.y + this.player.size / 2;
+      const tx = this.player.pointerTarget.x - px;
+      const ty = this.player.pointerTarget.y - py;
+      const dist = Math.hypot(tx, ty);
+      if (dist > 6) {
+        dx = tx / dist;
+        dy = ty / dist;
+      } else {
+        this.player.pointerTarget = null;
+      }
+    }
 
     if (dx !== 0 && dy !== 0) {
       const inv = 1 / Math.SQRT2;

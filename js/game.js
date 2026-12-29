@@ -127,6 +127,18 @@ export class Game {
     this.gameOver = false;
     this.lives = 3;
     this.pressure = 35;
+    this.steamParticles = [];
+
+    // Reset player position & physics state
+    this.player.x = this.width / 2 - this.player.size / 2;
+    this.player.y = this.height / 2 - this.player.size / 2;
+    this.player.z = 0;
+    this.player.vz = 0;
+    this.player.isGrounded = true;
+    this.player.standingPlatform = null;
+    this.player.pointerTarget = null;
+    this.player.hitTimer = 0;
+
     const cfg = this.levelConfigs[this.level];
 
     // Progressive obstacles per difficulty level
@@ -492,8 +504,9 @@ export class Game {
       this.score += 100;
     }
 
-    // Emit & update realistic steam flow particles from active valves & sterilizing autoclaves
-    for (const valve of this.valves) {
+    // Emit & update realistic steam flow particles (capped at 120 for performance)
+    if (this.steamParticles.length < 120) {
+      for (const valve of this.valves) {
       if (valve.active && Math.random() < 0.55) {
         this.steamParticles.push({
           x: valve.x + (Math.random() - 0.5) * 12,
@@ -516,6 +529,7 @@ export class Game {
           size: 7 + Math.random() * 6,
         });
       }
+    }
     }
     for (let i = this.steamParticles.length - 1; i >= 0; i--) {
       const sp = this.steamParticles[i];

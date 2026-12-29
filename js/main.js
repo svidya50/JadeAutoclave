@@ -22,6 +22,29 @@ const pressureFill = document.getElementById("pressure-fill");
 const hudLevel = document.getElementById("hud-level");
 const hudProgressPct = document.getElementById("hud-progress-pct");
 const levelProgressFill = document.getElementById("level-progress-fill");
+const levelButtons = document.querySelectorAll(".btn-level");
+
+function refreshLevelButtons() {
+  levelButtons.forEach((btn) => {
+    const lvl = Number(btn.dataset.level);
+    const unlocked = lvl <= game.unlockedLevel;
+    btn.disabled = !unlocked;
+    btn.textContent = unlocked ? `Lvl ${lvl}` : `Lvl ${lvl} 🔒`;
+    btn.classList.toggle("active", lvl === game.level);
+  });
+}
+
+levelButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const lvl = Number(btn.dataset.level);
+    if (lvl <= game.unlockedLevel) {
+      game.loadLevel(lvl);
+      refreshLevelButtons();
+    }
+  });
+});
+
+refreshLevelButtons();
 
 function updateDashboard() {
   hudScore.textContent = game.score.toLocaleString();
@@ -55,9 +78,10 @@ function updateDashboard() {
 
 function showMainMenu() {
   game.isPaused = true;
+  refreshLevelButtons();
   mainMenu.classList.remove("hidden");
   settingsMenu.classList.add("hidden");
-  statusText.textContent = "Phase 04 — Main Menu";
+  statusText.textContent = "Phase 15 — Main Menu";
 }
 
 function startGame() {
@@ -78,13 +102,9 @@ btnSettings.addEventListener("click", () => {
 btnSettingsBack.addEventListener("click", showMainMenu);
 
 btnNextLevel.addEventListener("click", () => {
-  game.level += 1;
-  game.levelProgress = 0;
-  game.levelComplete = false;
-  for (const ac of game.autoclaves) {
-    ac.trayState = "sealed";
-    ac.cycleTimer = 0;
-  }
+  const nextLvl = game.level < game.maxLevel ? game.level + 1 : 1;
+  game.loadLevel(nextLvl);
+  refreshLevelButtons();
   completionMenu.classList.add("hidden");
   startGame();
 });

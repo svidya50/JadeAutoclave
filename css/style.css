@@ -297,6 +297,37 @@ body {
   color: var(--accent-brass);
 }
 
+.level-select {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-level {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: rgba(16, 32, 27, 0.9);
+  color: var(--text-muted);
+  border: 1px solid var(--border-jade);
+}
+
+.btn-level.active {
+  color: var(--jade-celadon);
+  border-color: var(--jade-imperial);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+}
+
+.btn-level:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .settings-list {
   width: 100%;
   display: flex;

@@ -31,6 +31,13 @@ export class Game {
     this.score = 0;
     this.pressure = 35; // 0 - 100%
     this.level = 1;
+    this.maxLevel = 3;
+    this.unlockedLevel = Number(localStorage.getItem("jade_autoclave_unlocked_level") || 1);
+    this.levelConfigs = {
+      1: { name: "Outer Terrace", platformSpeedMult: 1.0, cycleDuration: 3.0, pressureDrift: 5 },
+      2: { name: "Jade Sanctum", platformSpeedMult: 1.35, cycleDuration: 4.0, pressureDrift: 7 },
+      3: { name: "Imperial Core", platformSpeedMult: 1.7, cycleDuration: 5.0, pressureDrift: 9 },
+    };
     this.levelProgress = 0; // 0 - 100%
     this.levelComplete = false;
     this.time = 0;
@@ -100,6 +107,24 @@ export class Game {
       { x: 370, y: 260, size: 28, engaged: false, scored: false },
       { x: 562, y: 260, size: 28, engaged: false, scored: false },
     ];
+  }
+
+  loadLevel(levelNum) {
+    this.level = Math.max(1, Math.min(this.maxLevel, levelNum));
+    this.levelProgress = 0;
+    this.levelComplete = false;
+    this.pressure = 35;
+    const cfg = this.levelConfigs[this.level];
+    for (const ac of this.autoclaves) {
+      ac.trayState = "sealed";
+      ac.cycleTimer = 0;
+      ac.cycleDuration = cfg.cycleDuration;
+    }
+    for (const v of this.valves) v.active = false;
+    for (const cw of this.counterweights) {
+      cw.engaged = false;
+      cw.scored = false;
+    }
   }
 
   handleKeyDown(key) {
@@ -202,9 +227,10 @@ export class Game {
       this.player.facingY = dy;
     }
 
-    // Update moving platforms (accelerated by nearby active steam flow)
+    // Update moving platforms (accelerated by level difficulty & active steam flow)
     const activeValveCount = this.valves.filter((v) => v.active).length;
-    const steamBoost = 1 + activeValveCount * 0.25;
+    const cfg = this.levelConfigs[this.level];
+    const steamBoost = cfg.platformSpeedMult * (1 + activeValveCount * 0.25);
     for (const plat of this.platforms) {
       if (plat.moving) {
         const prevX = plat.x;
@@ -292,7 +318,7 @@ export class Game {
     if (activeValves > 0) {
       this.pressure = Math.min(100, this.pressure + activeValves * 7 * dt);
     } else if (!isMoving) {
-      this.pressure = Math.max(15, this.pressure - 5 * dt);
+      this.pressure = Math.max(15, this.pressure - cfg.pressureDrift * dt);
     }
 
     if (isMoving) {
@@ -332,6 +358,10 @@ export class Game {
       this.levelComplete = true;
       this.isPaused = true;
       this.score += 250;
+      if (this.level < this.maxLevel && this.unlockedLevel <= this.level) {
+        this.unlockedLevel = this.level + 1;
+        localStorage.setItem("jade_autoclave_unlocked_level", String(this.unlockedLevel));
+      }
     }
 
     if (this.levelProgress >= 100) {

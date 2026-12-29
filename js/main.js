@@ -1,7 +1,9 @@
 import { Game } from "./game.js";
+import { AudioManager } from "./audio.js";
 
 const canvas = document.getElementById("game-canvas");
-const game = new Game(canvas);
+const audio = new AudioManager();
+const game = new Game(canvas, audio);
 
 const mainMenu = document.getElementById("main-menu");
 const settingsMenu = document.getElementById("settings-menu");
@@ -84,9 +86,10 @@ function showMainMenu() {
 
 function startGame() {
   game.isPaused = false;
+  audio.startMusic();
   mainMenu.classList.add("hidden");
   settingsMenu.classList.add("hidden");
-  statusText.textContent = "Phase 04 — Exploring Chamber";
+  statusText.textContent = "Phase 19 — Exploring Chamber";
 }
 
 btnPlay.addEventListener("click", startGame);
@@ -114,6 +117,15 @@ btnCompletionMenu.addEventListener("click", () => {
 
 toggleGrid.addEventListener("change", (event) => {
   game.showGrid = event.target.checked;
+});
+
+document.getElementById("toggle-audio").addEventListener("change", (event) => {
+  audio.enabled = event.target.checked;
+  if (!audio.enabled) {
+    audio.stopMusic();
+  } else if (!game.isPaused) {
+    audio.startMusic();
+  }
 });
 
 window.addEventListener("keydown", (event) => {

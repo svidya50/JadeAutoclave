@@ -1,6 +1,7 @@
 export class Game {
-  constructor(canvas) {
+  constructor(canvas, audio = null) {
     this.canvas = canvas;
+    this.audio = audio;
     this.ctx = canvas.getContext("2d");
     this.width = canvas.width;
     this.height = canvas.height;
@@ -190,6 +191,7 @@ export class Game {
     if (k === " " && !this.isPaused && this.player.isGrounded) {
       this.player.vz = this.player.jumpForce;
       this.player.isGrounded = false;
+      this.audio?.playJump();
     }
     if (k === "e" && !this.isPaused) {
       if (!this.toggleNearbyValve() && !this.interactWithNearbyAutoclave()) {
@@ -198,6 +200,7 @@ export class Game {
     }
     if (k === "q" && !this.isPaused) {
       this.pressure = Math.max(10, this.pressure - 12);
+      this.audio?.playSteamVent();
     }
   }
 
@@ -208,6 +211,7 @@ export class Game {
       const dist = Math.hypot(px - valve.x, py - valve.y);
       if (dist <= 54) {
         valve.active = !valve.active;
+        this.audio?.playValve();
         if (valve.active) {
           this.pressure = Math.min(100, this.pressure + 15);
           this.score += 50;
@@ -230,6 +234,7 @@ export class Game {
           ac.trayState = "sterilizing";
           ac.cycleTimer = 0;
           this.pressure = Math.max(20, this.pressure - 10);
+          this.audio?.playAutoclaveStart();
         } else if (ac.trayState === "sterilized") {
           ac.trayState = "sealed";
         }

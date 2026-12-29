@@ -15,6 +15,7 @@ export class Game {
       gravity: 980,
       isGrounded: true,
       landTimer: 0,
+      hitTimer: 0,
       standingPlatform: null,
       facingX: 0,
       facingY: 1,
@@ -107,6 +108,11 @@ export class Game {
       { x: 370, y: 260, size: 28, engaged: false, scored: false },
       { x: 562, y: 260, size: 28, engaged: false, scored: false },
     ];
+
+    // Moving hazards (scaled per difficulty in loadLevel)
+    this.hazards = [
+      { x: 480, y: 200, radius: 14, vx: 110, vy: 0, minX: 220, maxX: 740 },
+    ];
   }
 
   loadLevel(levelNum) {
@@ -147,6 +153,34 @@ export class Game {
       cw.engaged = false;
       cw.scored = false;
     }
+
+    // Moving hazards scaled by difficulty (Easy: 1, Medium: 2, Hard: 3)
+    const hazardList = [
+      { x: 480, y: 200, radius: 14, vx: 110 * cfg.platformSpeedMult, vy: 0, minX: 220, maxX: 740 },
+    ];
+    if (this.level >= 2) {
+      hazardList.push({
+        x: 480,
+        y: 340,
+        radius: 14,
+        vx: -125 * cfg.platformSpeedMult,
+        vy: 0,
+        minX: 220,
+        maxX: 740,
+      });
+    }
+    if (this.level >= 3) {
+      hazardList.push({
+        x: 480,
+        y: 270,
+        radius: 16,
+        vx: 0,
+        vy: 130 * cfg.platformSpeedMult,
+        minY: 100,
+        maxY: 440,
+      });
+    }
+    this.hazards = hazardList;
   }
 
   handleKeyDown(key) {
@@ -313,6 +347,33 @@ export class Game {
     }
     if (this.player.landTimer > 0) {
       this.player.landTimer = Math.max(0, this.player.landTimer - dt);
+    }
+    if (this.player.hitTimer > 0) {
+      this.player.hitTimer = Math.max(0, this.player.hitTimer - dt);
+    }
+
+    // Update moving hazards & check collision (player can jump over them when z >= 12)
+    for (const hz of this.hazards) {
+      hz.x += hz.vx * dt;
+      hz.y += hz.vy * dt;
+      if (hz.vx !== 0 && (hz.x <= hz.minX || hz.x >= hz.maxX)) {
+        hz.x = Math.max(hz.minX, Math.min(hz.maxX, hz.x));
+        hz.vx *= -1;
+      }
+      if (hz.vy !== 0 && (hz.y <= hz.minY || hz.y >= hz.maxY)) {
+        hz.y = Math.max(hz.minY, Math.min(hz.maxY, hz.y));
+        hz.vy *= -1;
+      }
+
+      if (this.player.hitTimer <= 0 && this.player.z < 12) {
+        const px = this.player.x + this.player.size / 2;
+        const py = this.player.y + this.player.size / 2;
+        if (Math.hypot(px - hz.x, py - hz.y) < hz.radius + this.player.size * 0.4) {
+          this.player.hitTimer = 1.0;
+          this.score = Math.max(0, this.score - 50);
+          this.pressure = Math.min(100, this.pressure + 8);
+        }
+      }
     }
 
     const nextX = this.player.x + dx * this.player.speed * dt;
@@ -668,6 +729,22 @@ export class Game {
       ctx.fill();
     }
 
+    // Moving hazards (crimson/brass steam-blades)
+    for (const hz of this.hazards) {
+      ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+      ctx.beginPath();
+      ctx.arc(hz.x, hz.y, hz.radius + 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.arc(hz.x, hz.y, hz.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     // Draw player shadow
     const p = this.player;
     const shadowScale = Math.max(0.5, 1 - p.z / 120);
@@ -696,7 +773,7 @@ export class Game {
 
     // Draw playable character (offset upward by jump height z)
     const drawY = p.y - p.z;
-    ctx.fillStyle = p.color;
+    ctx.fillStyle = p.hitTimer > 0 && Math.floor(p.hitTimer * 10) % 2 === 0 ? "#ef4444" : p.color;
     ctx.fillRect(p.x, drawY, p.size, p.size);
     ctx.strokeStyle = p.borderColor;
     ctx.lineWidth = 2;

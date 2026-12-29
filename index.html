@@ -22,6 +22,10 @@
           <span class="dash-label">Score</span>
           <span id="hud-score" class="dash-value">0</span>
         </div>
+        <div class="dash-item">
+          <span class="dash-label">Trays</span>
+          <span id="hud-trays" class="dash-value">0 / 2</span>
+        </div>
         <div class="dash-item dash-meter">
           <div class="dash-meter-header">
             <span class="dash-label">Pressure <span id="pressure-status" class="status-badge status-safe">SAFE</span></span>
@@ -31,6 +35,10 @@
             <div class="safe-zone-marker" style="left: 30%; width: 45%"></div>
             <div id="pressure-fill" class="meter-fill meter-pressure" style="width: 35%"></div>
           </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-label">Trays</span>
+          <span id="hud-trays" class="dash-value">0 / 2</span>
         </div>
         <div class="dash-item dash-meter">
           <div class="dash-meter-header">
@@ -42,7 +50,7 @@
           </div>
         </div>
       </div>
-      <span id="status-text">Phase 12 — Main Menu</span>
+      <span id="status-text">Phase 13 — Main Menu</span>
     </header>
 
     <div id="viewport">
@@ -71,6 +79,19 @@
           </div>
           <div class="menu-actions">
             <button id="btn-settings-back" class="btn btn-secondary" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="completion-menu" class="overlay hidden">
+        <div class="menu-card">
+          <img src="assets/logo.svg" alt="Jade Autoclave Emblem" class="menu-emblem" />
+          <h2 class="menu-title">Chamber Sterilized</h2>
+          <p class="menu-subtitle">All Jade-Tablet Trays Complete</p>
+          <p id="completion-score" class="dash-value">Score: 0</p>
+          <div class="menu-actions">
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+            <button id="btn-completion-menu" class="btn btn-secondary" type="button">Main Menu</button>
           </div>
         </div>
       </div>

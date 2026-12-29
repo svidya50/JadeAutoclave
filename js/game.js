@@ -32,6 +32,7 @@ export class Game {
     this.pressure = 35; // 0 - 100%
     this.level = 1;
     this.levelProgress = 0; // 0 - 100%
+    this.levelComplete = false;
     this.time = 0;
 
     // Ancient temple & jade structures (solid obstacles)
@@ -294,6 +295,13 @@ export class Game {
       }
     }
 
+    // Check successful completion condition (all trays sterilized)
+    if (!this.levelComplete && this.autoclaves.every((ac) => ac.trayState === "sterilized")) {
+      this.levelComplete = true;
+      this.isPaused = true;
+      this.score += 250;
+    }
+
     if (this.levelProgress >= 100) {
       this.level += 1;
       this.levelProgress = 0;
@@ -521,13 +529,17 @@ export class Game {
       ctx.fillStyle = "#ecfdf5";
       ctx.fillRect(ac.x + ac.w / 2 - 6, ac.y + ac.h / 2 - 4, 12, 8);
 
-      // Cycle progress bar
+      // Cycle progress bar & percentage
       if (ac.trayState === "sterilizing") {
         const pct = ac.cycleTimer / ac.cycleDuration;
         ctx.fillStyle = "#070d0b";
         ctx.fillRect(ac.x + 6, ac.y - 10, ac.w - 12, 5);
         ctx.fillStyle = "#6ee7b7";
         ctx.fillRect(ac.x + 6, ac.y - 10, (ac.w - 12) * pct, 5);
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${Math.round(pct * 100)}%`, ac.x + ac.w / 2, ac.y - 15);
       } else if (Math.hypot(px - (ac.x + ac.w / 2), py - (ac.y + ac.h / 2)) <= 70) {
         ctx.fillStyle = "#ecfdf5";
         ctx.font = "11px sans-serif";

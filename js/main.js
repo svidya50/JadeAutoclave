@@ -5,12 +5,17 @@ const game = new Game(canvas);
 
 const mainMenu = document.getElementById("main-menu");
 const settingsMenu = document.getElementById("settings-menu");
+const completionMenu = document.getElementById("completion-menu");
+const completionScore = document.getElementById("completion-score");
+const btnNextLevel = document.getElementById("btn-next-level");
+const btnCompletionMenu = document.getElementById("btn-completion-menu");
 const statusText = document.getElementById("status-text");
 const btnPlay = document.getElementById("btn-play");
 const btnSettings = document.getElementById("btn-settings");
 const btnSettingsBack = document.getElementById("btn-settings-back");
 const toggleGrid = document.getElementById("toggle-grid");
 const hudScore = document.getElementById("hud-score");
+const hudTrays = document.getElementById("hud-trays");
 const hudPressure = document.getElementById("hud-pressure");
 const pressureStatus = document.getElementById("pressure-status");
 const pressureFill = document.getElementById("pressure-fill");
@@ -20,6 +25,14 @@ const levelProgressFill = document.getElementById("level-progress-fill");
 
 function updateDashboard() {
   hudScore.textContent = game.score.toLocaleString();
+  const sterilizedCount = game.autoclaves.filter((ac) => ac.trayState === "sterilized").length;
+  hudTrays.textContent = `${sterilizedCount} / ${game.autoclaves.length}`;
+
+  if (game.levelComplete && completionMenu.classList.contains("hidden")) {
+    completionScore.textContent = `Score: ${game.score.toLocaleString()}`;
+    completionMenu.classList.remove("hidden");
+    statusText.textContent = "Phase 13 — Chamber Sterilized!";
+  }
   const psi = Math.round(60 + game.pressure * 1.4);
   hudPressure.textContent = `${psi} PSI`;
   pressureFill.style.width = `${Math.round(game.pressure)}%`;
@@ -63,6 +76,23 @@ btnSettings.addEventListener("click", () => {
 });
 
 btnSettingsBack.addEventListener("click", showMainMenu);
+
+btnNextLevel.addEventListener("click", () => {
+  game.level += 1;
+  game.levelProgress = 0;
+  game.levelComplete = false;
+  for (const ac of game.autoclaves) {
+    ac.trayState = "sealed";
+    ac.cycleTimer = 0;
+  }
+  completionMenu.classList.add("hidden");
+  startGame();
+});
+
+btnCompletionMenu.addEventListener("click", () => {
+  completionMenu.classList.add("hidden");
+  showMainMenu();
+});
 
 toggleGrid.addEventListener("change", (event) => {
   game.showGrid = event.target.checked;

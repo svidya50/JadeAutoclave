@@ -206,8 +206,6 @@ togglePointer.addEventListener("change", (event) => {
 rangeSpeed.addEventListener("input", (event) => {
   game.player.speed = Number(event.target.value);
 });
-  game.showGrid = event.target.checked;
-});
 
 document.getElementById("toggle-audio").addEventListener("change", (event) => {
   audio.enabled = event.target.checked;

@@ -79,6 +79,14 @@ export class Game {
         dy: 0,
       },
     ];
+
+    // Interactive steam valves
+    this.valves = [
+      { x: 308, y: 180, radius: 14, active: false },
+      { x: 652, y: 180, radius: 14, active: false },
+      { x: 480, y: 270, radius: 16, active: false },
+    ];
+    this.steamParticles = [];
   }
 
   handleKeyDown(key) {
@@ -87,6 +95,26 @@ export class Game {
     if (k === " " && !this.isPaused && this.player.isGrounded) {
       this.player.vz = this.player.jumpForce;
       this.player.isGrounded = false;
+    }
+    if (k === "e" && !this.isPaused) {
+      this.toggleNearbyValve();
+    }
+  }
+
+  toggleNearbyValve() {
+    const px = this.player.x + this.player.size / 2;
+    const py = this.player.y + this.player.size / 2;
+    for (const valve of this.valves) {
+      const dist = Math.hypot(px - valve.x, py - valve.y);
+      if (dist <= 54) {
+        valve.active = !valve.active;
+        if (valve.active) {
+          this.pressure = Math.min(100, this.pressure + 15);
+          this.score += 50;
+          this.levelProgress += 15;
+        }
+        break;
+      }
     }
   }
 
@@ -213,6 +241,28 @@ export class Game {
       this.levelProgress = 0;
       this.score += 100;
     }
+
+    // Emit & update steam particles from active valves
+    for (const valve of this.valves) {
+      if (valve.active && Math.random() < 0.35) {
+        this.steamParticles.push({
+          x: valve.x + (Math.random() - 0.5) * 10,
+          y: valve.y - 6,
+          vy: -35 - Math.random() * 25,
+          alpha: 0.75,
+          size: 4 + Math.random() * 5,
+        });
+      }
+    }
+    for (let i = this.steamParticles.length - 1; i >= 0; i--) {
+      const sp = this.steamParticles[i];
+      sp.y += sp.vy * dt;
+      sp.alpha -= 0.65 * dt;
+      sp.size += 6 * dt;
+      if (sp.alpha <= 0) {
+        this.steamParticles.splice(i, 1);
+      }
+    }
   }
 
   collidesWithStructures(px, py) {
@@ -319,6 +369,57 @@ export class Game {
       ctx.strokeStyle = plat.moving ? "#d4af37" : "#34d399";
       ctx.lineWidth = 2;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    }
+
+      {
+        x: 420,
+        y: 366,
+        w: 110,
+        h: 44,
+        elevation: 32,
+        moving: true,
+        vx: -90,
+        minX: 300,
+        maxX: 550,
+        dx: 0,
+        dy: 0,
+      },
+    ];
+
+    // Interactive steam valves
+    const px = this.player.x + this.player.size / 2;
+    const py = this.player.y + this.player.size / 2;
+    for (const valve of this.valves) {
+      ctx.fillStyle = valve.active ? "#10b981" : "#374151";
+      ctx.beginPath();
+      ctx.arc(valve.x, valve.y, valve.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Valve cross handle
+      ctx.beginPath();
+      ctx.moveTo(valve.x - 6, valve.y);
+      ctx.lineTo(valve.x + 6, valve.y);
+      ctx.moveTo(valve.x, valve.y - 6);
+      ctx.lineTo(valve.x, valve.y + 6);
+      ctx.stroke();
+
+      if (Math.hypot(px - valve.x, py - valve.y) <= 54) {
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("[E]", valve.x, valve.y - valve.radius - 8);
+      }
+    }
+
+    // Steam particles
+    for (const sp of this.steamParticles) {
+      ctx.fillStyle = `rgba(110, 231, 183, ${sp.alpha})`;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Draw player shadow

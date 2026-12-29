@@ -661,21 +661,6 @@ export class Game {
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
     }
 
-      {
-        x: 420,
-        y: 366,
-        w: 110,
-        h: 44,
-        elevation: 32,
-        moving: true,
-        vx: -90,
-        minX: 300,
-        maxX: 550,
-        dx: 0,
-        dy: 0,
-      },
-    ];
-
     // Interactive steam valves
     const px = this.player.x + this.player.size / 2;
     const py = this.player.y + this.player.size / 2;

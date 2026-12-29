@@ -117,7 +117,7 @@ function showMainMenu() {
   settingsMenu.classList.add("hidden");
   pauseMenu.classList.add("hidden");
   btnPause.classList.add("hidden");
-  statusText.textContent = "Phase 21 — Main Menu";
+  statusText.textContent = "Jade Autoclave — Main Menu";
 }
 
 function showPauseMenu() {
@@ -125,7 +125,7 @@ function showPauseMenu() {
   pauseMenu.classList.remove("hidden");
   settingsMenu.classList.add("hidden");
   btnPause.textContent = "Resume";
-  statusText.textContent = "Phase 21 — Paused";
+  statusText.textContent = "Jade Autoclave — Paused";
 }
 
 function startGame() {
@@ -136,7 +136,7 @@ function startGame() {
   pauseMenu.classList.add("hidden");
   btnPause.classList.remove("hidden");
   btnPause.textContent = "Pause";
-  statusText.textContent = "Phase 21 — Exploring Chamber";
+  statusText.textContent = "Jade Autoclave — Exploring Chamber";
 }
 
 btnPlay.addEventListener("click", startGame);

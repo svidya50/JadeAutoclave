@@ -177,11 +177,13 @@ export class Game {
       this.player.facingY = dy;
     }
 
-    // Update moving platforms
+    // Update moving platforms (accelerated by nearby active steam flow)
+    const activeValveCount = this.valves.filter((v) => v.active).length;
+    const steamBoost = 1 + activeValveCount * 0.25;
     for (const plat of this.platforms) {
       if (plat.moving) {
         const prevX = plat.x;
-        plat.x += plat.vx * dt;
+        plat.x += plat.vx * steamBoost * dt;
         if (plat.x <= plat.minX) {
           plat.x = plat.minX;
           plat.vx = Math.abs(plat.vx);
@@ -298,25 +300,51 @@ export class Game {
       this.score += 100;
     }
 
-    // Emit & update steam particles from active valves
+    // Emit & update realistic steam flow particles from active valves & sterilizing autoclaves
     for (const valve of this.valves) {
-      if (valve.active && Math.random() < 0.35) {
+      if (valve.active && Math.random() < 0.55) {
         this.steamParticles.push({
-          x: valve.x + (Math.random() - 0.5) * 10,
+          x: valve.x + (Math.random() - 0.5) * 12,
           y: valve.y - 6,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -45 - Math.random() * 35,
+          alpha: 0.65,
+          size: 6 + Math.random() * 6,
+        });
+      }
+    }
+    for (const ac of this.autoclaves) {
+      if (ac.trayState === "sterilizing" && Math.random() < 0.5) {
+        this.steamParticles.push({
+          x: ac.x + ac.w / 2 + (Math.random() - 0.5) * 24,
+          y: ac.y,
+          vx: (Math.random() - 0.5) * 14,
           vy: -35 - Math.random() * 25,
-          alpha: 0.75,
-          size: 4 + Math.random() * 5,
+          alpha: 0.6,
+          size: 7 + Math.random() * 6,
         });
       }
     }
     for (let i = this.steamParticles.length - 1; i >= 0; i--) {
       const sp = this.steamParticles[i];
+      sp.x += sp.vx * dt;
       sp.y += sp.vy * dt;
-      sp.alpha -= 0.65 * dt;
-      sp.size += 6 * dt;
+      sp.alpha -= 0.55 * dt;
+      sp.size += 10 * dt;
       if (sp.alpha <= 0) {
         this.steamParticles.splice(i, 1);
+      }
+    }
+
+    // Steam updraft: boost player jump height when airborne near an active valve
+    if (!this.player.isGrounded) {
+      const px = this.player.x + this.player.size / 2;
+      const py = this.player.y + this.player.size / 2;
+      for (const valve of this.valves) {
+        if (valve.active && Math.hypot(px - valve.x, py - valve.y) <= 44) {
+          this.player.vz += 420 * dt;
+          break;
+        }
       }
     }
   }
@@ -509,9 +537,13 @@ export class Game {
       }
     }
 
-    // Steam particles
+    // Realistic radial steam particles
     for (const sp of this.steamParticles) {
-      ctx.fillStyle = `rgba(110, 231, 183, ${sp.alpha})`;
+      const grad = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, sp.size);
+      grad.addColorStop(0, `rgba(236, 253, 245, ${sp.alpha})`);
+      grad.addColorStop(0.5, `rgba(110, 231, 183, ${sp.alpha * 0.55})`);
+      grad.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
       ctx.fill();

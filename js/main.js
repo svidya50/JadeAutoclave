@@ -16,10 +16,17 @@ const togglePointer = document.getElementById("toggle-pointer");
 const rangeSpeed = document.getElementById("range-speed");
 let pointerEnabled = true;
 const completionMenu = document.getElementById("completion-menu");
+const completionTitle = document.getElementById("completion-title");
+const completionSubtitle = document.getElementById("completion-subtitle");
 const completionScore = document.getElementById("completion-score");
 const completionBest = document.getElementById("completion-best");
 const btnNextLevel = document.getElementById("btn-next-level");
+const btnReplayLevel = document.getElementById("btn-replay-level");
 const btnCompletionMenu = document.getElementById("btn-completion-menu");
+const gameoverMenu = document.getElementById("gameover-menu");
+const gameoverScore = document.getElementById("gameover-score");
+const btnRestartLevel = document.getElementById("btn-restart-level");
+const btnGameoverMenu = document.getElementById("btn-gameover-menu");
 const statusText = document.getElementById("status-text");
 const btnPlay = document.getElementById("btn-play");
 const btnSettings = document.getElementById("btn-settings");
@@ -66,10 +73,22 @@ function updateDashboard() {
   hudTrays.textContent = `${sterilizedCount} / ${game.autoclaves.length}`;
 
   if (game.levelComplete && completionMenu.classList.contains("hidden")) {
+    const isFinalVictory = game.level >= game.maxLevel;
+    completionTitle.textContent = isFinalVictory ? "Imperial Victory!" : "Chamber Sterilized";
+    completionSubtitle.textContent = isFinalVictory
+      ? "All 3 Jade Autoclave Levels Mastered"
+      : "All Jade-Tablet Trays Complete";
+    btnNextLevel.textContent = isFinalVictory ? "Play Again (Easy)" : "Next Level";
     completionScore.textContent = `Score: ${game.score.toLocaleString()}`;
     completionBest.textContent = `Best Score: ${game.bestScore.toLocaleString()}`;
     completionMenu.classList.remove("hidden");
-    statusText.textContent = "Phase 22 — Chamber Sterilized!";
+    statusText.textContent = isFinalVictory ? "Phase 23 — Victory!" : "Phase 23 — Level Complete!";
+  }
+
+  if (game.gameOver && gameoverMenu.classList.contains("hidden")) {
+    gameoverScore.textContent = `Score: ${game.score.toLocaleString()}`;
+    gameoverMenu.classList.remove("hidden");
+    statusText.textContent = "Phase 23 — Game Over";
   }
   const psi = Math.round(60 + game.pressure * 1.4);
   hudPressure.textContent = `${psi} PSI`;
@@ -138,8 +157,25 @@ btnNextLevel.addEventListener("click", () => {
   startGame();
 });
 
+btnReplayLevel.addEventListener("click", () => {
+  game.loadLevel(game.level);
+  completionMenu.classList.add("hidden");
+  startGame();
+});
+
 btnCompletionMenu.addEventListener("click", () => {
   completionMenu.classList.add("hidden");
+  showMainMenu();
+});
+
+btnRestartLevel.addEventListener("click", () => {
+  game.loadLevel(game.level);
+  gameoverMenu.classList.add("hidden");
+  startGame();
+});
+
+btnGameoverMenu.addEventListener("click", () => {
+  gameoverMenu.classList.add("hidden");
   showMainMenu();
 });
 

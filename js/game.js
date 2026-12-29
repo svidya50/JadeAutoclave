@@ -44,6 +44,8 @@ export class Game {
     };
     this.levelProgress = 0; // 0 - 100%
     this.levelComplete = false;
+    this.gameOver = false;
+    this.lives = 3;
     this.time = 0;
 
     // Ancient temple & jade structures (solid obstacles)
@@ -122,6 +124,8 @@ export class Game {
     this.level = Math.max(1, Math.min(this.maxLevel, levelNum));
     this.levelProgress = 0;
     this.levelComplete = false;
+    this.gameOver = false;
+    this.lives = 3;
     this.pressure = 35;
     const cfg = this.levelConfigs[this.level];
 
@@ -395,6 +399,12 @@ export class Game {
           this.player.hitTimer = 1.0;
           this.score = Math.max(0, this.score - 50);
           this.pressure = Math.min(100, this.pressure + 8);
+          this.lives -= 1;
+          this.audio?.playHit();
+          if (this.lives <= 0) {
+            this.gameOver = true;
+            this.isPaused = true;
+          }
         }
       }
     }

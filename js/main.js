@@ -17,6 +17,7 @@ const rangeSpeed = document.getElementById("range-speed");
 let pointerEnabled = true;
 const completionMenu = document.getElementById("completion-menu");
 const completionScore = document.getElementById("completion-score");
+const completionBest = document.getElementById("completion-best");
 const btnNextLevel = document.getElementById("btn-next-level");
 const btnCompletionMenu = document.getElementById("btn-completion-menu");
 const statusText = document.getElementById("status-text");
@@ -25,6 +26,7 @@ const btnSettings = document.getElementById("btn-settings");
 const btnSettingsBack = document.getElementById("btn-settings-back");
 const toggleGrid = document.getElementById("toggle-grid");
 const hudScore = document.getElementById("hud-score");
+const hudBest = document.getElementById("hud-best");
 const hudTrays = document.getElementById("hud-trays");
 const hudPressure = document.getElementById("hud-pressure");
 const pressureStatus = document.getElementById("pressure-status");
@@ -56,13 +58,18 @@ refreshLevelButtons();
 
 function updateDashboard() {
   hudScore.textContent = game.score.toLocaleString();
+  if (game.score > game.bestScore) {
+    game.bestScore = game.score;
+  }
+  hudBest.textContent = game.bestScore.toLocaleString();
   const sterilizedCount = game.autoclaves.filter((ac) => ac.trayState === "sterilized").length;
   hudTrays.textContent = `${sterilizedCount} / ${game.autoclaves.length}`;
 
   if (game.levelComplete && completionMenu.classList.contains("hidden")) {
     completionScore.textContent = `Score: ${game.score.toLocaleString()}`;
+    completionBest.textContent = `Best Score: ${game.bestScore.toLocaleString()}`;
     completionMenu.classList.remove("hidden");
-    statusText.textContent = "Phase 13 — Chamber Sterilized!";
+    statusText.textContent = "Phase 22 — Chamber Sterilized!";
   }
   const psi = Math.round(60 + game.pressure * 1.4);
   hudPressure.textContent = `${psi} PSI`;

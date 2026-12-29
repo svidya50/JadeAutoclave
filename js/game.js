@@ -32,6 +32,7 @@ export class Game {
     this.isPaused = true;
 
     this.score = 0;
+    this.bestScore = Number(localStorage.getItem("jade_autoclave_best_score") || 0);
     this.pressure = 35; // 0 - 100%
     this.level = 1;
     this.maxLevel = 3;
@@ -452,8 +453,9 @@ export class Game {
         if (ac.cycleTimer >= ac.cycleDuration) {
           ac.trayState = "sterilized";
           ac.cycleTimer = ac.cycleDuration;
-          this.score += 150;
+          this.score += 150 * this.level;
           this.levelProgress += 25;
+          this.audio?.playSterilizeComplete();
         }
       }
     }
@@ -462,7 +464,12 @@ export class Game {
     if (!this.levelComplete && this.autoclaves.every((ac) => ac.trayState === "sterilized")) {
       this.levelComplete = true;
       this.isPaused = true;
-      this.score += 250;
+      const safeBonus = this.pressure >= 30 && this.pressure <= 75 ? 100 : 0;
+      this.score += 250 * this.level + safeBonus;
+      if (this.score > this.bestScore) {
+        this.bestScore = this.score;
+        localStorage.setItem("jade_autoclave_best_score", String(this.bestScore));
+      }
       if (this.level < this.maxLevel && this.unlockedLevel <= this.level) {
         this.unlockedLevel = this.level + 1;
         localStorage.setItem("jade_autoclave_unlocked_level", String(this.unlockedLevel));

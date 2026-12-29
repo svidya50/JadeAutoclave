@@ -18,6 +18,11 @@ export class Game {
     this.gridSize = 48;
     this.showGrid = true;
     this.isPaused = true;
+
+    this.score = 0;
+    this.pressure = 35; // 0 - 100%
+    this.level = 1;
+    this.levelProgress = 0; // 0 - 100%
   }
 
   handleKeyDown(key) {
@@ -51,6 +56,22 @@ export class Game {
     // Clamp player within canvas bounds
     this.player.x = Math.max(0, Math.min(this.width - this.player.size, this.player.x));
     this.player.y = Math.max(0, Math.min(this.height - this.player.size, this.player.y));
+
+    // Update dashboard metrics
+    const isMoving = dx !== 0 || dy !== 0;
+    if (isMoving) {
+      this.pressure = Math.min(100, this.pressure + 12 * dt);
+      this.levelProgress += 8 * dt;
+      this.score += Math.round(25 * dt);
+    } else {
+      this.pressure = Math.max(20, this.pressure - 6 * dt);
+    }
+
+    if (this.levelProgress >= 100) {
+      this.level += 1;
+      this.levelProgress = 0;
+      this.score += 100;
+    }
   }
 
   render() {

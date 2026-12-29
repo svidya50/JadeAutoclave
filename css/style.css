@@ -94,6 +94,65 @@ body {
   font-size: 0.85rem;
 }
 
+#dashboard {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.dash-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dash-meter {
+  min-width: 120px;
+}
+
+.dash-meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.dash-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.dash-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--jade-celadon);
+}
+
+.meter-track {
+  width: 100%;
+  height: 6px;
+  background-color: rgba(7, 13, 11, 0.85);
+  border: 1px solid var(--border-jade);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.15s ease-out;
+}
+
+.meter-pressure {
+  background: linear-gradient(90deg, var(--jade-imperial), var(--accent-brass));
+}
+
+.meter-level {
+  background: linear-gradient(90deg, var(--jade-deep), var(--jade-celadon));
+}
+
 #viewport {
   position: relative;
   width: 100%;

@@ -10,6 +10,23 @@ const btnPlay = document.getElementById("btn-play");
 const btnSettings = document.getElementById("btn-settings");
 const btnSettingsBack = document.getElementById("btn-settings-back");
 const toggleGrid = document.getElementById("toggle-grid");
+const hudScore = document.getElementById("hud-score");
+const hudPressure = document.getElementById("hud-pressure");
+const pressureFill = document.getElementById("pressure-fill");
+const hudLevel = document.getElementById("hud-level");
+const hudProgressPct = document.getElementById("hud-progress-pct");
+const levelProgressFill = document.getElementById("level-progress-fill");
+
+function updateDashboard() {
+  hudScore.textContent = game.score.toLocaleString();
+  const psi = Math.round(60 + game.pressure * 1.4);
+  hudPressure.textContent = `${psi} PSI`;
+  pressureFill.style.width = `${Math.round(game.pressure)}%`;
+  hudLevel.textContent = `Level ${game.level}`;
+  const pct = Math.round(game.levelProgress);
+  hudProgressPct.textContent = `${pct}%`;
+  levelProgressFill.style.width = `${pct}%`;
+}
 
 function showMainMenu() {
   game.isPaused = true;
@@ -63,6 +80,7 @@ function loop(now) {
 
   game.update(dt);
   game.render();
+  updateDashboard();
 
   requestAnimationFrame(loop);
 }

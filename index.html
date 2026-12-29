@@ -17,7 +17,31 @@
         <img src="assets/logo.svg" alt="Jade Autoclave Logo" class="brand-logo" />
         <span class="title">Jade Autoclave</span>
       </div>
-      <span id="status-text">Phase 04 — Main Menu</span>
+      <div id="dashboard">
+        <div class="dash-item">
+          <span class="dash-label">Score</span>
+          <span id="hud-score" class="dash-value">0</span>
+        </div>
+        <div class="dash-item dash-meter">
+          <div class="dash-meter-header">
+            <span class="dash-label">Pressure</span>
+            <span id="hud-pressure" class="dash-value">100 PSI</span>
+          </div>
+          <div class="meter-track">
+            <div id="pressure-fill" class="meter-fill meter-pressure" style="width: 35%"></div>
+          </div>
+        </div>
+        <div class="dash-item dash-meter">
+          <div class="dash-meter-header">
+            <span id="hud-level" class="dash-label">Level 1</span>
+            <span id="hud-progress-pct" class="dash-value">0%</span>
+          </div>
+          <div class="meter-track">
+            <div id="level-progress-fill" class="meter-fill meter-level" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <span id="status-text">Phase 05 — Main Menu</span>
     </header>
 
     <div id="viewport">

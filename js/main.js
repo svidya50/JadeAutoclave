@@ -7,6 +7,14 @@ const game = new Game(canvas, audio);
 
 const mainMenu = document.getElementById("main-menu");
 const settingsMenu = document.getElementById("settings-menu");
+const pauseMenu = document.getElementById("pause-menu");
+const btnPause = document.getElementById("btn-pause");
+const btnResume = document.getElementById("btn-resume");
+const btnPauseSettings = document.getElementById("btn-pause-settings");
+const btnPauseMain = document.getElementById("btn-pause-main");
+const togglePointer = document.getElementById("toggle-pointer");
+const rangeSpeed = document.getElementById("range-speed");
+let pointerEnabled = true;
 const completionMenu = document.getElementById("completion-menu");
 const completionScore = document.getElementById("completion-score");
 const btnNextLevel = document.getElementById("btn-next-level");
@@ -81,7 +89,17 @@ function showMainMenu() {
   refreshLevelButtons();
   mainMenu.classList.remove("hidden");
   settingsMenu.classList.add("hidden");
-  statusText.textContent = "Phase 16 — Main Menu";
+  pauseMenu.classList.add("hidden");
+  btnPause.classList.add("hidden");
+  statusText.textContent = "Phase 21 — Main Menu";
+}
+
+function showPauseMenu() {
+  game.isPaused = true;
+  pauseMenu.classList.remove("hidden");
+  settingsMenu.classList.add("hidden");
+  btnPause.textContent = "Resume";
+  statusText.textContent = "Phase 21 — Paused";
 }
 
 function startGame() {
@@ -89,7 +107,10 @@ function startGame() {
   audio.startMusic();
   mainMenu.classList.add("hidden");
   settingsMenu.classList.add("hidden");
-  statusText.textContent = "Phase 19 — Exploring Chamber";
+  pauseMenu.classList.add("hidden");
+  btnPause.classList.remove("hidden");
+  btnPause.textContent = "Pause";
+  statusText.textContent = "Phase 21 — Exploring Chamber";
 }
 
 btnPlay.addEventListener("click", startGame);
@@ -116,6 +137,32 @@ btnCompletionMenu.addEventListener("click", () => {
 });
 
 toggleGrid.addEventListener("change", (event) => {
+  game.showGrid = event.target.checked;
+});
+
+btnPause.addEventListener("click", () => {
+  if (game.isPaused) {
+    startGame();
+  } else {
+    showPauseMenu();
+  }
+});
+btnResume.addEventListener("click", startGame);
+btnPauseSettings.addEventListener("click", () => {
+  pauseMenu.classList.add("hidden");
+  settingsMenu.classList.remove("hidden");
+  statusText.textContent = "Phase 21 — Settings";
+});
+btnPauseMain.addEventListener("click", showMainMenu);
+
+togglePointer.addEventListener("change", (event) => {
+  pointerEnabled = event.target.checked;
+  if (!pointerEnabled) game.player.pointerTarget = null;
+});
+
+rangeSpeed.addEventListener("input", (event) => {
+  game.player.speed = Number(event.target.value);
+});
   game.showGrid = event.target.checked;
 });
 
@@ -148,7 +195,7 @@ window.addEventListener("keyup", (event) => {
 });
 
 function setPointerTarget(clientX, clientY) {
-  if (game.isPaused) return;
+  if (game.isPaused || !pointerEnabled) return;
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;

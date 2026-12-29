@@ -50,7 +50,8 @@
           </div>
         </div>
       </div>
-      <span id="status-text">Phase 20 — Main Menu</span>
+      <span id="status-text">Phase 21 — Main Menu</span>
+      <button id="btn-pause" class="btn btn-secondary btn-touch hidden" type="button">Pause</button>
     </header>
 
     <div id="viewport">
@@ -85,9 +86,29 @@
               <span>Audio & Music</span>
               <input id="toggle-audio" type="checkbox" checked />
             </label>
+            <label class="setting-row">
+              <span>Mouse / Touch Move</span>
+              <input id="toggle-pointer" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Player Speed</span>
+              <input id="range-speed" type="range" min="180" max="340" value="260" />
+            </label>
           </div>
           <div class="menu-actions">
             <button id="btn-settings-back" class="btn btn-secondary" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pause-menu" class="overlay hidden">
+        <div class="menu-card">
+          <h2 class="menu-title">Game Paused</h2>
+          <p class="menu-subtitle">Autoclave Chamber on Hold</p>
+          <div class="menu-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-pause-settings" class="btn btn-secondary" type="button">Settings</button>
+            <button id="btn-pause-main" class="btn btn-secondary" type="button">Main Menu</button>
           </div>
         </div>
       </div>

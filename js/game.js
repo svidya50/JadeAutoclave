@@ -15,6 +15,7 @@ export class Game {
       gravity: 980,
       isGrounded: true,
       landTimer: 0,
+      standingPlatform: null,
       facingX: 0,
       facingY: 1,
       size: 32,
@@ -45,6 +46,38 @@ export class Game {
     this.ponds = [
       { x: 72, y: 210, w: 64, h: 120 },
       { x: 824, y: 210, w: 64, h: 120 },
+    ];
+
+    // Stone & moving platforms
+    this.platforms = [
+      { x: 260, y: 220, w: 96, h: 48, elevation: 26, moving: false, dx: 0, dy: 0 },
+      { x: 604, y: 220, w: 96, h: 48, elevation: 26, moving: false, dx: 0, dy: 0 },
+      {
+        x: 420,
+        y: 130,
+        w: 110,
+        h: 44,
+        elevation: 32,
+        moving: true,
+        vx: 90,
+        minX: 300,
+        maxX: 550,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: 420,
+        y: 366,
+        w: 110,
+        h: 44,
+        elevation: 32,
+        moving: true,
+        vx: -90,
+        minX: 300,
+        maxX: 550,
+        dx: 0,
+        dy: 0,
+      },
     ];
   }
 
@@ -84,15 +117,63 @@ export class Game {
       this.player.facingY = dy;
     }
 
-    // Jump & landing physics
+    // Update moving platforms
+    for (const plat of this.platforms) {
+      if (plat.moving) {
+        const prevX = plat.x;
+        plat.x += plat.vx * dt;
+        if (plat.x <= plat.minX) {
+          plat.x = plat.minX;
+          plat.vx = Math.abs(plat.vx);
+        } else if (plat.x >= plat.maxX) {
+          plat.x = plat.maxX;
+          plat.vx = -Math.abs(plat.vx);
+        }
+        plat.dx = plat.x - prevX;
+      } else {
+        plat.dx = 0;
+      }
+    }
+
+    // Carry player if standing on a moving platform
+    if (this.player.standingPlatform && this.player.isGrounded) {
+      this.player.x += this.player.standingPlatform.dx;
+      this.player.y += this.player.standingPlatform.dy;
+    }
+
+    // Jump & landing physics + platform collision
+    const prevZ = this.player.z;
     if (!this.player.isGrounded) {
       this.player.z += this.player.vz * dt;
       this.player.vz -= this.player.gravity * dt;
+
+      // Check landing on elevated stone/moving platforms
+      if (this.player.vz <= 0) {
+        const plat = this.getPlatformUnderPlayer(this.player.x, this.player.y);
+        if (plat && prevZ >= plat.elevation - 4 && this.player.z <= plat.elevation) {
+          this.player.z = plat.elevation;
+          this.player.vz = 0;
+          this.player.isGrounded = true;
+          this.player.standingPlatform = plat;
+          this.player.landTimer = 0.22;
+        }
+      }
+
+      // Check landing on temple floor
       if (this.player.z <= 0) {
         this.player.z = 0;
         this.player.vz = 0;
         this.player.isGrounded = true;
+        this.player.standingPlatform = null;
         this.player.landTimer = 0.22;
+      }
+    } else if (this.player.standingPlatform) {
+      // Check if player walked off the platform
+      const stillOn = this.getPlatformUnderPlayer(this.player.x, this.player.y);
+      if (stillOn !== this.player.standingPlatform) {
+        this.player.standingPlatform = null;
+        this.player.isGrounded = false;
+        this.player.vz = 0;
       }
     }
     if (this.player.landTimer > 0) {
@@ -139,6 +220,15 @@ export class Game {
     return this.structures.some(
       (st) => px < st.x + st.w && px + s > st.x && py < st.y + st.h && py + s > st.y
     );
+  }
+
+  getPlatformUnderPlayer(px, py) {
+    const s = this.player.size;
+    const cx = px + s / 2;
+    const cy = py + s / 2;
+    return this.platforms.find(
+      (p) => cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h
+    ) || null;
   }
 
   render() {
@@ -213,6 +303,22 @@ export class Game {
       // Brass cap detail
       ctx.fillStyle = "#d4af37";
       ctx.fillRect(st.x + 14, st.y + 14, st.w - 28, st.h - 28);
+    }
+
+    // Stone & moving platforms
+    for (const plat of this.platforms) {
+      // Platform drop shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+      ctx.fillRect(plat.x + 4, plat.y + 6, plat.w, plat.h);
+
+      // Platform stone body
+      ctx.fillStyle = plat.moving ? "#1b3a30" : "#1a2e28";
+      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+
+      // Carved stone/jade trim
+      ctx.strokeStyle = plat.moving ? "#d4af37" : "#34d399";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
     }
 
     // Draw player shadow

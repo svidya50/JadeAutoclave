@@ -9,6 +9,14 @@ export class Game {
     this.player = {
       x: this.width / 2 - 16,
       y: this.height / 2 - 16,
+      z: 0,
+      vz: 0,
+      jumpForce: 320,
+      gravity: 980,
+      isGrounded: true,
+      landTimer: 0,
+      facingX: 0,
+      facingY: 1,
       size: 32,
       speed: 240,
       color: "#10b981",
@@ -41,7 +49,12 @@ export class Game {
   }
 
   handleKeyDown(key) {
-    this.keys.add(key.toLowerCase());
+    const k = key.toLowerCase();
+    this.keys.add(k);
+    if (k === " " && !this.isPaused && this.player.isGrounded) {
+      this.player.vz = this.player.jumpForce;
+      this.player.isGrounded = false;
+    }
   }
 
   handleKeyUp(key) {
@@ -64,6 +77,26 @@ export class Game {
       const inv = 1 / Math.SQRT2;
       dx *= inv;
       dy *= inv;
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      this.player.facingX = dx;
+      this.player.facingY = dy;
+    }
+
+    // Jump & landing physics
+    if (!this.player.isGrounded) {
+      this.player.z += this.player.vz * dt;
+      this.player.vz -= this.player.gravity * dt;
+      if (this.player.z <= 0) {
+        this.player.z = 0;
+        this.player.vz = 0;
+        this.player.isGrounded = true;
+        this.player.landTimer = 0.22;
+      }
+    }
+    if (this.player.landTimer > 0) {
+      this.player.landTimer = Math.max(0, this.player.landTimer - dt);
     }
 
     const nextX = this.player.x + dx * this.player.speed * dt;
@@ -182,11 +215,45 @@ export class Game {
       ctx.fillRect(st.x + 14, st.y + 14, st.w - 28, st.h - 28);
     }
 
-    // Draw player
-    ctx.fillStyle = this.player.color;
-    ctx.fillRect(this.player.x, this.player.y, this.player.size, this.player.size);
-    ctx.strokeStyle = this.player.borderColor;
+    // Draw player shadow
+    const p = this.player;
+    const shadowScale = Math.max(0.5, 1 - p.z / 120);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(
+      p.x + p.size / 2,
+      p.y + p.size - 2,
+      (p.size / 2) * shadowScale,
+      6 * shadowScale,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    // Landing ring effect
+    if (p.landTimer > 0) {
+      const ringRadius = p.size * (0.6 + (0.22 - p.landTimer) * 2.5);
+      ctx.strokeStyle = `rgba(110, 231, 183, ${p.landTimer * 3})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x + p.size / 2, p.y + p.size - 2, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Draw playable character (offset upward by jump height z)
+    const drawY = p.y - p.z;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, drawY, p.size, p.size);
+    ctx.strokeStyle = p.borderColor;
     ctx.lineWidth = 2;
-    ctx.strokeRect(this.player.x, this.player.y, this.player.size, this.player.size);
+    ctx.strokeRect(p.x, drawY, p.size, p.size);
+
+    // Character visor / eyes facing movement direction
+    const eyeOffsetX = p.facingX * 5;
+    const eyeOffsetY = p.facingY * 4;
+    ctx.fillStyle = "#ecfdf5";
+    ctx.fillRect(p.x + 8 + eyeOffsetX, drawY + 10 + eyeOffsetY, 5, 5);
+    ctx.fillRect(p.x + 19 + eyeOffsetX, drawY + 10 + eyeOffsetY, 5, 5);
   }
 }

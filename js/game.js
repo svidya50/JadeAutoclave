@@ -87,6 +87,12 @@ export class Game {
       { x: 480, y: 270, radius: 16, active: false },
     ];
     this.steamParticles = [];
+
+    // Jade-tablet autoclave assemblies with sealed sterilization trays
+    this.autoclaves = [
+      { x: 240, y: 410, w: 68, h: 46, trayState: "sealed", cycleTimer: 0, cycleDuration: 3.0 },
+      { x: 652, y: 410, w: 68, h: 46, trayState: "sealed", cycleTimer: 0, cycleDuration: 3.0 },
+    ];
   }
 
   handleKeyDown(key) {
@@ -97,7 +103,9 @@ export class Game {
       this.player.isGrounded = false;
     }
     if (k === "e" && !this.isPaused) {
-      this.toggleNearbyValve();
+      if (!this.toggleNearbyValve()) {
+        this.interactWithNearbyAutoclave();
+      }
     }
   }
 
@@ -113,9 +121,30 @@ export class Game {
           this.score += 50;
           this.levelProgress += 15;
         }
-        break;
+        return true;
       }
     }
+    return false;
+  }
+
+  interactWithNearbyAutoclave() {
+    const px = this.player.x + this.player.size / 2;
+    const py = this.player.y + this.player.size / 2;
+    for (const ac of this.autoclaves) {
+      const cx = ac.x + ac.w / 2;
+      const cy = ac.y + ac.h / 2;
+      if (Math.hypot(px - cx, py - cy) <= 70) {
+        if (ac.trayState === "sealed" && this.pressure >= 30) {
+          ac.trayState = "sterilizing";
+          ac.cycleTimer = 0;
+          this.pressure = Math.max(20, this.pressure - 10);
+        } else if (ac.trayState === "sterilized") {
+          ac.trayState = "sealed";
+        }
+        return true;
+      }
+    }
+    return false;
   }
 
   handleKeyUp(key) {
@@ -234,6 +263,19 @@ export class Game {
       this.score += Math.round(25 * dt);
     } else {
       this.pressure = Math.max(20, this.pressure - 6 * dt);
+    }
+
+    // Update autoclave sterilization cycles
+    for (const ac of this.autoclaves) {
+      if (ac.trayState === "sterilizing") {
+        ac.cycleTimer += dt;
+        if (ac.cycleTimer >= ac.cycleDuration) {
+          ac.trayState = "sterilized";
+          ac.cycleTimer = ac.cycleDuration;
+          this.score += 150;
+          this.levelProgress += 25;
+        }
+      }
     }
 
     if (this.levelProgress >= 100) {
@@ -411,6 +453,45 @@ export class Game {
         ctx.font = "11px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("[E]", valve.x, valve.y - valve.radius - 8);
+      }
+    }
+
+    // Jade-tablet autoclave assemblies & sealed sterilization trays
+    for (const ac of this.autoclaves) {
+      // Autoclave chamber housing
+      ctx.fillStyle = "#122620";
+      ctx.fillRect(ac.x, ac.y, ac.w, ac.h);
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ac.x, ac.y, ac.w, ac.h);
+
+      // Sealed sterilization tray inside
+      const trayColor =
+        ac.trayState === "sterilized"
+          ? "#6ee7b7"
+          : ac.trayState === "sterilizing"
+            ? "#d4af37"
+            : "#047857";
+      ctx.fillStyle = trayColor;
+      ctx.fillRect(ac.x + 10, ac.y + 12, ac.w - 20, ac.h - 24);
+
+      // Jade tablet emblem on tray
+      ctx.fillStyle = "#ecfdf5";
+      ctx.fillRect(ac.x + ac.w / 2 - 6, ac.y + ac.h / 2 - 4, 12, 8);
+
+      // Cycle progress bar
+      if (ac.trayState === "sterilizing") {
+        const pct = ac.cycleTimer / ac.cycleDuration;
+        ctx.fillStyle = "#070d0b";
+        ctx.fillRect(ac.x + 6, ac.y - 10, ac.w - 12, 5);
+        ctx.fillStyle = "#6ee7b7";
+        ctx.fillRect(ac.x + 6, ac.y - 10, (ac.w - 12) * pct, 5);
+      } else if (Math.hypot(px - (ac.x + ac.w / 2), py - (ac.y + ac.h / 2)) <= 70) {
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        const label = ac.trayState === "sealed" ? "[E] Sterilize" : "[E] Reset Tray";
+        ctx.fillText(label, ac.x + ac.w / 2, ac.y - 8);
       }
     }
 

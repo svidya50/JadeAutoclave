@@ -17,11 +17,42 @@
         <img src="assets/logo.svg" alt="Jade Autoclave Logo" class="brand-logo" />
         <span class="title">Jade Autoclave</span>
       </div>
-      <span id="status-text">Phase 03 — Branded 2D Environment</span>
+      <span id="status-text">Phase 04 — Main Menu</span>
     </header>
-    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <div id="viewport">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="main-menu" class="overlay">
+        <div class="menu-card">
+          <img src="assets/logo.svg" alt="Jade Autoclave Emblem" class="menu-emblem" />
+          <h1 class="menu-title">Jade Autoclave</h1>
+          <p class="menu-subtitle">Ancient Chamber · 2D Expedition</p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-menu" class="overlay hidden">
+        <div class="menu-card">
+          <h2 class="menu-title">Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Show Chamber Grid</span>
+              <input id="toggle-grid" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-settings-back" class="btn btn-secondary" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <footer id="controls-hint">
-      Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to move
+      Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to move · <strong>Esc</strong> for Menu
     </footer>
   </div>
   <script type="module" src="js/main.js"></script>

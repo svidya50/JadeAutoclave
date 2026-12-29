@@ -16,6 +16,8 @@ export class Game {
     };
 
     this.gridSize = 48;
+    this.showGrid = true;
+    this.isPaused = true;
   }
 
   handleKeyDown(key) {
@@ -27,6 +29,8 @@ export class Game {
   }
 
   update(dt) {
+    if (this.isPaused) return;
+
     let dx = 0;
     let dy = 0;
 
@@ -57,19 +61,21 @@ export class Game {
     ctx.fillRect(0, 0, width, height);
 
     // Draw 2D reference grid
-    ctx.strokeStyle = "#162c24";
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= width; x += this.gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= height; y += this.gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
+    if (this.showGrid) {
+      ctx.strokeStyle = "#162c24";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= width; x += this.gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= height; y += this.gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
     }
 
     // Draw player

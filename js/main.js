@@ -12,6 +12,7 @@ const btnSettingsBack = document.getElementById("btn-settings-back");
 const toggleGrid = document.getElementById("toggle-grid");
 const hudScore = document.getElementById("hud-score");
 const hudPressure = document.getElementById("hud-pressure");
+const pressureStatus = document.getElementById("pressure-status");
 const pressureFill = document.getElementById("pressure-fill");
 const hudLevel = document.getElementById("hud-level");
 const hudProgressPct = document.getElementById("hud-progress-pct");
@@ -22,6 +23,17 @@ function updateDashboard() {
   const psi = Math.round(60 + game.pressure * 1.4);
   hudPressure.textContent = `${psi} PSI`;
   pressureFill.style.width = `${Math.round(game.pressure)}%`;
+
+  if (game.pressure < 30) {
+    pressureStatus.textContent = "LOW";
+    pressureStatus.className = "status-badge status-low";
+  } else if (game.pressure <= 75) {
+    pressureStatus.textContent = "SAFE";
+    pressureStatus.className = "status-badge status-safe";
+  } else {
+    pressureStatus.textContent = "HIGH";
+    pressureStatus.className = "status-badge status-high";
+  }
   hudLevel.textContent = `Level ${game.level}`;
   const pct = Math.round(game.levelProgress);
   hudProgressPct.textContent = `${pct}%`;

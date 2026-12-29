@@ -107,6 +107,9 @@ export class Game {
         this.interactWithNearbyAutoclave();
       }
     }
+    if (k === "q" && !this.isPaused) {
+      this.pressure = Math.max(10, this.pressure - 12);
+    }
   }
 
   toggleNearbyValve() {
@@ -255,14 +258,25 @@ export class Game {
       this.player.y = clampedY;
     }
 
-    // Update dashboard metrics
+    // Update dashboard & pressure mechanics
+    const activeValves = this.valves.filter((v) => v.active).length;
     const isMoving = dx !== 0 || dy !== 0;
+
+    if (activeValves > 0) {
+      this.pressure = Math.min(100, this.pressure + activeValves * 7 * dt);
+    } else if (!isMoving) {
+      this.pressure = Math.max(15, this.pressure - 5 * dt);
+    }
+
     if (isMoving) {
-      this.pressure = Math.min(100, this.pressure + 12 * dt);
+      this.pressure = Math.min(100, this.pressure + 4 * dt);
       this.levelProgress += 8 * dt;
       this.score += Math.round(25 * dt);
-    } else {
-      this.pressure = Math.max(20, this.pressure - 6 * dt);
+    }
+
+    // Bonus for maintaining safe pressure (30% - 75%)
+    if (this.pressure >= 30 && this.pressure <= 75) {
+      this.score += Math.round(10 * dt);
     }
 
     // Update autoclave sterilization cycles

@@ -24,10 +24,11 @@
         </div>
         <div class="dash-item dash-meter">
           <div class="dash-meter-header">
-            <span class="dash-label">Pressure</span>
+            <span class="dash-label">Pressure <span id="pressure-status" class="status-badge status-safe">SAFE</span></span>
             <span id="hud-pressure" class="dash-value">100 PSI</span>
           </div>
           <div class="meter-track">
+            <div class="safe-zone-marker" style="left: 30%; width: 45%"></div>
             <div id="pressure-fill" class="meter-fill meter-pressure" style="width: 35%"></div>
           </div>
         </div>
@@ -41,7 +42,7 @@
           </div>
         </div>
       </div>
-      <span id="status-text">Phase 10 — Main Menu</span>
+      <span id="status-text">Phase 11 — Main Menu</span>
     </header>
 
     <div id="viewport">
@@ -76,7 +77,7 @@
     </div>
 
     <footer id="controls-hint">
-      Use <strong>WASD</strong> / <strong>Arrows</strong> to move · <strong>Space</strong> to jump · <strong>E</strong> for Steam Valves · <strong>Esc</strong> for Menu
+      <strong>WASD</strong>/<strong>Arrows</strong> Move · <strong>Space</strong> Jump · <strong>E</strong> Valve/Autoclave · <strong>Q</strong> Vent Pressure · <strong>Esc</strong> Menu
     </footer>
   </div>
   <script type="module" src="js/main.js"></script>

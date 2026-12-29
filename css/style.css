@@ -131,12 +131,46 @@ body {
 }
 
 .meter-track {
+  position: relative;
   width: 100%;
   height: 6px;
   background-color: rgba(7, 13, 11, 0.85);
   border: 1px solid var(--border-jade);
   border-radius: 999px;
   overflow: hidden;
+}
+
+.safe-zone-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(110, 231, 183, 0.22);
+  border-left: 1px dashed rgba(110, 231, 183, 0.6);
+  border-right: 1px dashed rgba(110, 231, 183, 0.6);
+  pointer-events: none;
+}
+
+.status-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  margin-left: 0.25rem;
+}
+
+.status-safe {
+  background-color: rgba(16, 185, 129, 0.25);
+  color: var(--jade-celadon);
+}
+
+.status-low {
+  background-color: rgba(134, 168, 155, 0.2);
+  color: var(--text-muted);
+}
+
+.status-high {
+  background-color: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
 }
 
 .meter-fill {

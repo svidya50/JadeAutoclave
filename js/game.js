@@ -94,6 +94,12 @@ export class Game {
       { x: 240, y: 410, w: 68, h: 46, trayState: "sealed", cycleTimer: 0, cycleDuration: 3.0 },
       { x: 652, y: 410, w: 68, h: 46, trayState: "sealed", cycleTimer: 0, cycleDuration: 3.0 },
     ];
+
+    // Stone counterweights for pressure balancing puzzles
+    this.counterweights = [
+      { x: 370, y: 260, size: 28, engaged: false, scored: false },
+      { x: 562, y: 260, size: 28, engaged: false, scored: false },
+    ];
   }
 
   handleKeyDown(key) {
@@ -104,8 +110,8 @@ export class Game {
       this.player.isGrounded = false;
     }
     if (k === "e" && !this.isPaused) {
-      if (!this.toggleNearbyValve()) {
-        this.interactWithNearbyAutoclave();
+      if (!this.toggleNearbyValve() && !this.interactWithNearbyAutoclave()) {
+        this.toggleNearbyCounterweight();
       }
     }
     if (k === "q" && !this.isPaused) {
@@ -144,6 +150,24 @@ export class Game {
           this.pressure = Math.max(20, this.pressure - 10);
         } else if (ac.trayState === "sterilized") {
           ac.trayState = "sealed";
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  toggleNearbyCounterweight() {
+    const px = this.player.x + this.player.size / 2;
+    const py = this.player.y + this.player.size / 2;
+    for (const cw of this.counterweights) {
+      const cx = cw.x + cw.size / 2;
+      const cy = cw.y + cw.size / 2;
+      if (Math.hypot(px - cx, py - cy) <= 56) {
+        cw.engaged = !cw.engaged;
+        if (cw.engaged && !cw.scored) {
+          cw.scored = true;
+          this.score += 75;
         }
         return true;
       }
@@ -275,6 +299,14 @@ export class Game {
       this.pressure = Math.min(100, this.pressure + 4 * dt);
       this.levelProgress += 8 * dt;
       this.score += Math.round(25 * dt);
+    }
+
+    // Counterweight pressure balancing: gently pulls pressure toward 52% (SAFE zone)
+    const engagedWeights = this.counterweights.filter((cw) => cw.engaged).length;
+    if (engagedWeights > 0) {
+      const targetPressure = 52;
+      const diff = targetPressure - this.pressure;
+      this.pressure += Math.sign(diff) * Math.min(Math.abs(diff), engagedWeights * 6 * dt);
     }
 
     // Bonus for maintaining safe pressure (30% - 75%)
@@ -546,6 +578,29 @@ export class Game {
         ctx.textAlign = "center";
         const label = ac.trayState === "sealed" ? "[E] Sterilize" : "[E] Reset Tray";
         ctx.fillText(label, ac.x + ac.w / 2, ac.y - 8);
+      }
+    }
+
+    // Stone counterweights
+    for (const cw of this.counterweights) {
+      ctx.fillStyle = cw.engaged ? "#1f3d33" : "#26302d";
+      ctx.fillRect(cw.x, cw.y, cw.size, cw.size);
+      ctx.strokeStyle = cw.engaged ? "#6ee7b7" : "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cw.x, cw.y, cw.size, cw.size);
+
+      // Brass ring on counterweight
+      ctx.beginPath();
+      ctx.arc(cw.x + cw.size / 2, cw.y + cw.size / 2, 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const cx = cw.x + cw.size / 2;
+      const cy = cw.y + cw.size / 2;
+      if (Math.hypot(px - cx, py - cy) <= 56) {
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cw.engaged ? "[E] Release" : "[E] Balance", cx, cw.y - 8);
       }
     }
 
